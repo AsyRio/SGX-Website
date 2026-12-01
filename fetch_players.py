@@ -142,12 +142,14 @@ def main():
     for number in range(total):
         before = end - number * WINDOW
         for replay in get_replays(before):
-            if not start < replay["battle_at"] <= end or replay["battle_id"] in seen:
+            # API tidak mengirim ID match, jadi pakai waktu + kedua pemain.
+            match = (replay["battle_at"], replay["p1_polaris_id"], replay["p2_polaris_id"])
+            if not start < replay["battle_at"] <= end or match in seen:
                 continue
             for side in ("p1", "p2"):
                 player = players.get(replay[f"{side}_polaris_id"])
                 if player:
-                    seen.add(replay["battle_id"])
+                    seen.add(match)
                     record(player, replay, side)
         if (number + 1) % 25 == 0 or number + 1 == total:
             print(f"{number + 1}/{total} request, {len(seen)} match ditemukan", flush=True)
