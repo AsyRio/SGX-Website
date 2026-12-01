@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pemain SGX Esport Semarang</title>
+<style>
+  body { margin: 0; padding: 32px 16px; background: #0d0f1a; color: #f2f2f5; font-family: system-ui, sans-serif; }
+  main { max-width: 960px; margin: auto; }
+  h1 { margin: 0 0 4px; }
+  .muted { color: #9a9db0; font-size: 14px; }
+  #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin: 24px 0; }
+  article { background: #171a2b; border: 1px solid #2a2e47; border-top: 4px solid #d71920; border-radius: 10px; padding: 18px; }
+  h2 { margin: 0 0 12px; overflow-wrap: anywhere; }
+  .rank { color: #ff5a5f; font-weight: 700; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pemain SGX Esport Semarang</h1>
+  <div class="muted" id="updated">Memuat data...</div>
+  <section id="list"></section>
+  <div class="muted">Data pertandingan: <a href="https://wank.wavu.wiki">Wavu Wank</a></div>
+</main>
+<script>
+  function add(parent, tag, text, className) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    if (className) element.className = className;
+    parent.appendChild(element);
+    return element;
+  }
+
+  async function load() {
+    const status = document.getElementById("updated");
+    try {
+      const response = await fetch("data/players.json", { cache: "no-store" });
+      if (!response.ok) throw new Error(response.status);
+      const data = await response.json();
+      status.textContent = "Diperbarui: " + new Date(data.fetched_until * 1000).toLocaleString("id-ID");
+      for (const player of data.players) {
+        const card = add(document.getElementById("list"), "article", "");
+        add(card, "h2", player.name || player.tekken_id);
+        if (player.main) {
+          add(card, "div", "Karakter utama: " + player.main.character);
+          add(card, "div", player.main.rank, "rank");
+          add(card, "div", player.main.matches + " match tercatat", "muted");
+        } else {
+          add(card, "div", "Belum ada data pertandingan", "muted");
+        }
+        add(card, "div", "Tekken ID: " + player.tekken_id, "muted");
+      }
+    } catch (error) {
+      status.textContent = "Data belum tersedia.";
+    }
+  }
+  load();
+</script>
+</body>
+</html>
